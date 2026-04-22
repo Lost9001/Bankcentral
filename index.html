@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Pocket Bank Central · Banco Central</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Share Tech Mono', monospace; background: #0a0a0a; color: #ff4444; overflow-x: hidden; }
+.glitch-text { text-shadow: -2px 0 #ff8800, 2px 0 #ff00ff; animation: glitchPulse 2s infinite; }
+@keyframes glitchPulse { 0% { text-shadow: -2px 0 #ff8800, 2px 0 #ff00ff; } 50% { text-shadow: -3px 0 #ff8800, 3px 0 #ff00ff; } 100% { text-shadow: -2px 0 #ff8800, 2px 0 #ff00ff; } }
+.bg-glitch { background: linear-gradient(135deg, #0a0a0a 0%, #330000 50%, #0a0a0a 100%); border: 1px solid #ff444433; box-shadow: 0 0 15px #ff444422; }
+.bg-card-glitch { background: #0f0f0f; border: 1px solid #ff444433; border-radius: 16px; transition: all 0.2s; }
+.bg-card-glitch:active { transform: scale(0.98); border-color: #ff4444; }
+.icon-circle { background: #1a1a1a; border: 1px solid #ff444455; border-radius: 40px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.balance-number { font-size: 2.5rem; font-weight: 700; text-shadow: 0 0 10px #ff4444; }
+.btn-action { transition: all 0.2s; cursor: pointer; }
+.btn-action:active { transform: scale(0.96); }
+.modal { transition: all 0.3s ease; }
+.modal.hidden { display: none; }
+.slide-in { animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.central-badge { background: #ff4444; color: #000; font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+</style>
+</head>
+<body class="pb-20">
+
+<div id="app" class="max-w-md mx-auto relative">
+
+<!-- HEADER BANCO CENTRAL -->
+<div id="header" class="bg-glitch rounded-b-3xl px-5 pt-8 pb-6 shadow-lg">
+  <div class="flex justify-between items-start">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <img id="profileAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=central" class="w-10 h-10 rounded-full border-2 border-[#ff4444]">
+        <div>
+          <p class="text-sm opacity-90 glitch-text">🏦 <span id="userName">Banco Central</span></p>
+          <p class="text-xs opacity-75">Autoridade Monetária</p>
+        </div>
+      </div>
+      <div class="mt-2">
+        <p class="text-xs opacity-75">Reservas do Sistema</p>
+        <p id="balanceDisplay" class="text-3xl font-bold balance-number">R$ 1.000.000,00</p>
+      </div>
+    </div>
+    <span class="central-badge">BANCO CENTRAL</span>
+  </div>
+</div>
+
+<!-- PAINEL DE CONTROLE DO BANCO CENTRAL -->
+<div class="px-5 mt-4">
+  <div class="bg-card-glitch p-4">
+    <h3 class="font-semibold text-[#ff4444] text-sm glitch-text text-center mb-3">🏛️ PAINEL DE CONTROLE - BANCO CENTRAL</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="openAddMoneyModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">💰 AUMENTAR SALDO</button>
+      <button onclick="openReduceMoneyModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">📉 REDUZIR SALDO</button>
+      <button onclick="openCreateMoneyModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">💵 CRIAR DINHEIRO</button>
+      <button onclick="openListAccountsModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">📋 LISTAR CONTAS</button>
+    </div>
+    <p class="text-[10px] text-[#ff444466] text-center mt-2">• Banco Central pode controlar todas as contas •</p>
+  </div>
+</div>
+
+<!-- TRANSFERÊNCIA ENTRE DISPOSITIVOS -->
+<div class="px-5 mt-4">
+  <div class="bg-card-glitch p-4">
+    <h3 class="font-semibold text-[#ff4444] text-sm glitch-text text-center mb-2">📱 TRANSFERÊNCIA ENTRE DISPOSITIVOS</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="openGenerateCodeModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">📤 GERAR CÓDIGO</button>
+      <button onclick="openReceiveCodeModal()" class="bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 text-xs text-[#ff4444]">📥 RECEBER CÓDIGO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ESTATÍSTICAS DO SISTEMA -->
+<div class="px-5 mt-4">
+  <div class="bg-card-glitch p-4">
+    <h3 class="font-semibold text-[#ff4444] text-sm glitch-text text-center mb-2">📊 ESTATÍSTICAS DO SISTEMA</h3>
+    <div class="grid grid-cols-2 gap-2 text-center">
+      <div><p class="text-[10px] text-[#ff444499]">Total de Contas</p><p id="totalAccounts" class="text-lg font-bold text-[#ff4444]">0</p></div>
+      <div><p class="text-[10px] text-[#ff444499]">Dinheiro em Circulação</p><p id="totalMoney" class="text-lg font-bold text-[#ff4444]">R$ 0</p></div>
+      <div><p class="text-[10px] text-[#ff444499]">Transações Totais</p><p id="totalTransactions" class="text-lg font-bold text-[#ff4444]">0</p></div>
+      <div><p class="text-[10px] text-[#ff444499]">Inflação Simulada</p><p id="inflationRate" class="text-lg font-bold text-[#ff4444]">0%</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- LISTA DE CONTAS RESUMIDA -->
+<div class="px-5 mt-4">
+  <div class="bg-card-glitch p-4">
+    <h3 class="font-semibold text-[#ff4444] text-sm glitch-text mb-2">📋 CONTAS DO SISTEMA</h3>
+    <div id="accountsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- EXTRATO DO BANCO CENTRAL -->
+<div class="px-5 mt-6 mb-20">
+  <div class="flex justify-between items-center mb-3">
+    <h3 class="font-semibold text-[#ff4444] text-base glitch-text">📋 Extrato do Banco Central</h3>
+    <button onclick="exportExtrato()" class="text-xs text-[#ff4444] font-medium hover:underline">Exportar</button>
+  </div>
+  <div id="transactionList" class="bg-card-glitch overflow-hidden"></div>
+</div>
+
+<!-- MODAIS DO BANCO CENTRAL -->
+<div id="addMoneyModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center">
+  <div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-sm rounded-2xl p-6 slide-in"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">💰 AUMENTAR SALDO</h3><button onclick="closeAddMoneyModal()" class="text-[#ff4444] text-2xl">&times;</button></div>
+  <select id="targetAccountAdd" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]"></select>
+  <input type="number" id="addAmount" placeholder="Valor a adicionar (R$)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <input type="text" id="addReason" placeholder="Motivo (ex: Auxílio, Salário)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <button onclick="addMoneyToAccount()" class="w-full bg-[#ff444422] border border-[#ff4444] text-[#ff4444] py-3 rounded-xl font-semibold">Adicionar</button></div>
+</div>
+
+<div id="reduceMoneyModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center">
+  <div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-sm rounded-2xl p-6 slide-in"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">📉 REDUZIR SALDO</h3><button onclick="closeReduceMoneyModal()" class="text-[#ff4444] text-2xl">&times;</button></div>
+  <select id="targetAccountReduce" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]"></select>
+  <input type="number" id="reduceAmount" placeholder="Valor a reduzir (R$)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <input type="text" id="reduceReason" placeholder="Motivo (ex: Multa, Tarifa)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <button onclick="reduceMoneyFromAccount()" class="w-full bg-[#ff444422] border border-[#ff4444] text-[#ff4444] py-3 rounded-xl font-semibold">Reduzir</button></div>
+</div>
+
+<div id="createMoneyModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center">
+  <div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-sm rounded-2xl p-6 slide-in"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">💵 CRIAR DINHEIRO</h3><button onclick="closeCreateMoneyModal()" class="text-[#ff4444] text-2xl">&times;</button></div>
+  <p class="text-xs text-[#ff444499] mb-3">O Banco Central pode criar dinheiro do nada (aumenta a oferta monetária)</p>
+  <input type="number" id="createAmount" placeholder="Valor a criar (R$)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <input type="text" id="createReason" placeholder="Motivo (ex: Estímulo econômico)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-3 text-[#ff4444]">
+  <button onclick="createMoney()" class="w-full bg-[#ff444422] border border-[#ff4444] text-[#ff4444] py-3 rounded-xl font-semibold">Criar Dinheiro</button></div>
+</div>
+
+<div id="listAccountsModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center">
+  <div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-md rounded-2xl p-6 slide-in max-h-[80vh] overflow-y-auto"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">📋 TODAS AS CONTAS</h3><button onclick="closeListAccountsModal()" class="text-[#ff4444] text-2xl">&times;</button></div>
+  <div id="fullAccountsList" class="space-y-2"></div></div>
+</div>
+
+<!-- MODAIS DE TRANSFERÊNCIA -->
+<div id="generateCodeModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center"><div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-sm rounded-2xl p-6 slide-in text-center"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">📤 GERAR CÓDIGO</h3><button onclick="closeGenerateCodeModal()" class="text-[#ff4444] text-2xl">&times;</button></div><input type="number" id="transferOutValue" placeholder="Valor (R$)" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-4 text-[#ff4444] text-center"><button onclick="generateTransferCode()" class="w-full bg-[#ff444422] border border-[#ff4444] text-[#ff4444] py-3 rounded-xl font-semibold">Gerar Código</button><div id="generatedCodeArea" class="mt-4 hidden"></div></div></div>
+
+<div id="receiveCodeModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 hidden items-center justify-center"><div class="bg-[#0a0a0a] border border-[#ff4444] w-full max-w-sm rounded-2xl p-6 slide-in text-center"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#ff4444]">📥 RECEBER CÓDIGO</h3><button onclick="closeReceiveCodeModal()" class="text-[#ff4444] text-2xl">&times;</button></div><input type="text" id="receiveCodeInput" placeholder="Código de 8 dígitos" class="w-full bg-black border border-[#ff444455] rounded-xl p-3 mb-4 text-[#ff4444] text-center text-lg font-mono"><button onclick="redeemTransferCode()" class="w-full bg-[#ff444422] border border-[#ff4444] text-[#ff4444] py-3 rounded-xl font-semibold">Receber Transferência</button><div id="receiveResult" class="mt-3 text-xs"></div></div></div>
+
+<script>
+let pendingTransfers = JSON.parse(localStorage.getItem('pending_transfers_central')) || {};
+let accounts = JSON.parse(localStorage.getItem('pocket_accounts_central')) || {
+  'central_001': {
+    id: 'central_001', name: 'Banco Central', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=central',
+    balance: 1000000, pixKey: 'banco@central.gov', accountSuffix: '0000-0', agency: '0000',
+    cards: [], transactions: []
+  }
+};
+let currentAccountId = 'central_001';
+let currentFilter = 'todos';
+
+function saveAccounts() { localStorage.setItem('pocket_accounts_central', JSON.stringify(accounts)); }
+function getCurrentAccount() { return accounts['central_001']; }
+function updateCurrentAccount(data) { accounts['central_001'] = { ...accounts['central_001'], ...data }; saveAccounts(); renderUI(); }
+function formatMoney(value) { return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`; }
+function formatDate(dateStr) { return new Date(dateStr).toLocaleDateString('pt-BR'); }
+function formatTime(dateStr) { return new Date(dateStr).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+
+function renderUI() {
+  const acc = getCurrentAccount();
+  document.getElementById('userName').innerText = acc.name;
+  document.getElementById('balanceDisplay').innerHTML = formatMoney(acc.balance);
+  document.getElementById('profileAvatar').src = acc.avatar;
+  
+  // Estatísticas
+  const totalAccounts = Object.keys(accounts).length;
+  let totalMoney = 0;
+  let totalTransactions = 0;
+  Object.values(accounts).forEach(acc => { totalMoney += acc.balance; totalTransactions += (acc.transactions || []).length; });
+  document.getElementById('totalAccounts').innerText = totalAccounts;
+  document.getElementById('totalMoney').innerHTML = formatMoney(totalMoney);
+  document.getElementById('totalTransactions').innerText = totalTransactions;
+  
+  // Lista resumida de contas
+  const accountsListDiv = document.getElementById('accountsList');
+  accountsListDiv.innerHTML = Object.entries(accounts).filter(([id]) => id !== 'central_001').map(([id, acc]) => `
+    <div class="bg-[#1a1a1a] p-2 rounded-lg flex justify-between items-center">
+      <div><p class="text-xs text-[#ff4444] font-semibold">${acc.name}</p><p class="text-[10px] text-[#ff444499]">${acc.pixKey}</p></div>
+      <p class="text-sm font-bold text-[#ff4444]">${formatMoney(acc.balance)}</p>
+    </div>
+  `).join('');
+  if (Object.keys(accounts).length <= 1) accountsListDiv.innerHTML = '<p class="text-center text-[10px] text-[#ff444466]">Nenhuma conta criada ainda</p>';
+  
+  // Extrato do BC
+  const container = document.getElementById('transactionList');
+  const transactions = acc.transactions || [];
+  if (transactions.length === 0) { container.innerHTML = '<div class="p-8 text-center text-[#ff444466] text-sm">Nenhuma movimentação do Banco Central</div>'; return; }
+  container.innerHTML = transactions.slice().reverse().slice(0, 20).map(t => `
+    <div class="p-3 border-b border-[#ff444411]"><div class="flex justify-between"><div><p class="text-sm text-[#ff4444]">${t.desc}</p><p class="text-[10px] text-[#ff444499]">${t.estabelecimento} • ${formatTime(t.date)}</p></div><p class="font-bold ${t.amount >= 0 ? 'text-[#ff4444]' : 'text-red-400'}">${t.amount >= 0 ? '+' : '-'} ${formatMoney(Math.abs(t.amount))}</p></div></div>
+  `).join('');
+}
+
+// FUNÇÕES DO BANCO CENTRAL
+function openAddMoneyModal() {
+  const select = document.getElementById('targetAccountAdd');
+  select.innerHTML = Object.entries(accounts).filter(([id]) => id !== 'central_001').map(([id, acc]) => `<option value="${id}">${acc.name} (${acc.accountSuffix}) - ${formatMoney(acc.balance)}</option>`).join('');
+  document.getElementById('addMoneyModal').classList.remove('hidden');
+  document.getElementById('addMoneyModal').classList.add('flex');
+}
+function closeAddMoneyModal() { document.getElementById('addMoneyModal').classList.add('hidden'); }
+function addMoneyToAccount() {
+  const targetId = document.getElementById('targetAccountAdd').value;
+  const amount = parseFloat(document.getElementById('addAmount').value);
+  const reason = document.getElementById('addReason').value || 'Adição de saldo';
+  if (!targetId || isNaN(amount) || amount <= 0) { alert('Selecione uma conta e valor válido'); return; }
+  const target = accounts[targetId];
+  const central = getCurrentAccount();
+  target.balance += amount;
+  const txTarget = { id: 'BC' + Date.now(), desc: reason, estabelecimento: 'Banco Central', amount: amount, type: 'income', categoria: 'Crédito', date: new Date().toISOString(), identificador: `BC${Date.now().toString().slice(-6)}`, status: 'confirmado' };
+  target.transactions = [txTarget, ...(target.transactions || [])];
+  const txCentral = { id: 'BC' + Date.now(), desc: `Crédito concedido para ${target.name}`, estabelecimento: reason, amount: -amount, type: 'expense', categoria: 'Emissão Monetária', date: new Date().toISOString(), identificador: `BC${Date.now().toString().slice(-6)}`, status: 'confirmado' };
+  central.transactions = [txCentral, ...(central.transactions || [])];
+  accounts[targetId] = target;
+  updateCurrentAccount(central);
+  saveAccounts();
+  closeAddMoneyModal();
+  document.getElementById('addAmount').value = '';
+  document.getElementById('addReason').value = '';
+  renderUI();
+  alert(`✅ R$ ${amount.toFixed(2)} adicionado à conta de ${target.name}`);
+}
+
+function openReduceMoneyModal() {
+  const select = document.getElementById('targetAccountReduce');
+  select.innerHTML = Object.entries(accounts).filter(([id]) => id !== 'central_001').map(([id, acc]) => `<option value="${id}">${acc.name} (${acc.accountSuffix}) - ${formatMoney(acc.balance)}</option>`).join('');
+  document.getElementById('reduceMoneyModal').classList.remove('hidden');
+  document.getElementById('reduceMoneyModal').classList.add('flex');
+}
+function closeReduceMoneyModal() { document.getElementById('reduceMoneyModal').classList.add('hidden'); }
+function reduceMoneyFromAccount() {
+  const targetId = document.getElementById('targetAccountReduce').value;
+  const amount = parseFloat(document.getElementById('reduceAmount').value);
+  const reason = document.getElementById('reduceReason').value || 'Redução de saldo';
+  if (!targetId || isNaN(amount) || amount <= 0) { alert('Selecione uma conta e valor válido'); return; }
+  const target = accounts[targetId];
+  if (target.balance < amount) { alert('❌ Saldo insuficiente na conta alvo'); return; }
+  target.balance -= amount;
+  const txTarget = { id: 'BC' + Date.now(), desc: reason, estabelecimento: 'Banco Central', amount: -amount, type: 'expense', categoria: 'Débito', date: new Date().toISOString(), identificador: `BC${Date.now().toString().slice(-6)}`, status: 'confirmado' };
+  target.transactions = [txTarget, ...(target.transactions || [])];
+  const central = getCurrentAccount();
+  const txCentral = { id: 'BC' + Date.now(), desc: `Débito aplicado em ${target.name}`, estabelecimento: reason, amount: amount, type: 'income', categoria: 'Recolhimento', date: new Date().toISOString(), identificador: `BC${Date.now().toString().slice(-6)}`, status: 'confirmado' };
+  central.transactions = [txCentral, ...(central.transactions || [])];
+  accounts[targetId] = target;
+  updateCurrentAccount(central);
+  saveAccounts();
+  closeReduceMoneyModal();
+  document.getElementById('reduceAmount').value = '';
+  document.getElementById('reduceReason').value = '';
+  renderUI();
+  alert(`✅ R$ ${amount.toFixed(2)} reduzido da conta de ${target.name}`);
+}
+
+function openCreateMoneyModal() { document.getElementById('createMoneyModal').classList.remove('hidden'); document.getElementById('createMoneyModal').classList.add('flex'); }
+function closeCreateMoneyModal() { document.getElementById('createMoneyModal').classList.add('hidden'); }
+function createMoney() {
+  const amount = parseFloat(document.getElementById('createAmount').value);
+  const reason = document.getElementById('createReason').value || 'Criação monetária';
+  if (isNaN(amount) || amount <= 0) { alert('Digite um valor válido'); return; }
+  const central = getCurrentAccount();
+  central.balance += amount;
+  const txCentral = { id: 'BC' + Date.now(), desc: `Criação de dinheiro: ${reason}`, estabelecimento: 'Banco Central', amount: amount, type: 'income', categoria: 'Emissão Monetária', date: new Date().toISOString(), identificador: `BC${Date.now().toString().slice(-6)}`, status: 'confirmado' };
+  central.transactions = [txCentral, ...(central.transactions || [])];
+  updateCurrentAccount(central);
+  closeCreateMoneyModal();
+  document.getElementById('createAmount').value = '';
+  document.getElementById('createReason').value = '';
+  renderUI();
+  alert(`💰 Banco Central criou ${formatMoney(amount)} do nada!`);
+}
+
+function openListAccountsModal() {
+  const container = document.getElementById('fullAccountsList');
+  container.innerHTML = Object.entries(accounts).map(([id, acc]) => `
+    <div class="bg-[#1a1a1a] p-3 rounded-lg"><div class="flex justify-between"><div><p class="font-semibold text-[#ff4444]">${acc.name}</p><p class="text-[10px] text-[#ff444499]">${acc.pixKey} • Conta ${acc.accountSuffix}</p></div><p class="text-sm font-bold text-[#ff4444]">${formatMoney(acc.balance)}</p></div><p class="text-[10px] text-[#ff444466] mt-1">ID: ${id}</p></div>
+  `).join('');
+  document.getElementById('listAccountsModal').classList.remove('hidden');
+  document.getElementById('listAccountsModal').classList.add('flex');
+}
+function closeListAccountsModal() { document.getElementById('listAccountsModal').classList.add('hidden'); }
+
+// Transferência entre dispositivos (igual à versão usuário)
+function openGenerateCodeModal() { document.getElementById('generateCodeModal').classList.remove('hidden'); document.getElementById('generateCodeModal').classList.add('flex'); document.getElementById('generatedCodeArea').innerHTML = ''; document.getElementById('transferOutValue').value = ''; }
+function closeGenerateCodeModal() { document.getElementById('generateCodeModal').classList.add('hidden'); }
+function generateTransferCode() {
+  const amount = parseFloat(document.getElementById('transferOutValue').value);
+  if (isNaN(amount) || amount <= 0) { alert('Digite um valor válido'); return; }
+  const current = getCurrentAccount();
+  if (current.balance < amount) { alert('❌ Saldo insuficiente!'); return; }
+  const code = Math.floor(10000000 + Math.random() * 90000000).toString();
+  const expiresAt = Date.now() + 30 * 60 * 1000;
+  pendingTransfers[code] = { fromAccountId: currentAccountId, fromAccountName: current.name, amount: amount, expiresAt: expiresAt, used: false };
+  localStorage.setItem('pending_transfers_central', JSON.stringify(pendingTransfers));
+  current.balance -= amount;
+  updateCurrentAccount(current);
+  const area = document.getElementById('generatedCodeArea');
+  area.innerHTML = `<p class="text-xs text-[#ff444499] mb-2">CÓDIGO:</p><div class="text-2xl tracking-[8px]" style="font-size:24px; letter-spacing:8px;">${code}</div><p class="text-xs text-[#ff444499] mt-2">Valor: ${formatMoney(amount)}</p><p class="text-[10px] text-yellow-400/70 mt-2">⚠️ Válido por 30 minutos</p><button onclick="copyGeneratedCodeCentral()" class="mt-3 bg-[#ff444422] border border-[#ff4444] rounded-xl py-2 px-4 text-xs">📋 Copiar</button>`;
+  area.classList.remove('hidden');
+}
+function copyGeneratedCodeCentral() { const code = document.querySelector('#generatedCodeArea div')?.innerText; if(code) { navigator.clipboard.writeText(code); alert('✅ Código copiado!'); } }
+function openReceiveCodeModal() { document.getElementById('receiveCodeModal').classList.remove('hidden'); document.getElementById('receiveCodeModal').classList.add('flex'); document.getElementById('receiveCodeInput').value = ''; document.getElementById('receiveResult').innerHTML = ''; }
+function closeReceiveCodeModal() { document.getElementById('receiveCodeModal').classList.add('hidden'); }
+function redeemTransferCode() {
+  const code = document.getElementById('receiveCodeInput').value.trim();
+  const resultDiv = document.getElementById('receiveResult');
+  if (!code) { resultDiv.innerHTML = '<span class="text-red-400">❌ Digite o código</span>'; return; }
+  const transfer = pendingTransfers[code];
+  if (!transfer) { resultDiv.innerHTML = '<span class="text-red-400">❌ Código inválido</span>'; return; }
+  if (transfer.used) { resultDiv.innerHTML = '<span class="text-red-400">❌ Código já usado</span>'; return; }
+  if (Date.now() > transfer.expiresAt) { resultDiv.innerHTML = '<span class="text-red-400">❌ Código expirado</span>'; delete pendingTransfers[code]; localStorage.setItem('pending_transfers_central', JSON.stringify(pendingTransfers)); return; }
+  const current = getCurrentAccount();
+  const fromAccount = accounts[transfer.fromAccountId];
+  if (!fromAccount) { resultDiv.innerHTML = '<span class="text-red-400">❌ Conta de origem não encontrada</span>'; return; }
+  current.balance += transfer.amount;
+  const receiveTx = { id: 'TRF' + Date.now(), desc: `Transferência recebida de ${transfer.fromAccountName}`, estabelecimento: 'Código entre dispositivos', amount: transfer.amount, type: 'income', categoria: 'Transferência', date: new Date().toISOString(), identificador: `COD${code.slice(-6)}`, status: 'confirmado' };
+  current.transactions = [receiveTx, ...(current.transactions || [])];
+  updateCurrentAccount(current);
+  transfer.used = true;
+  const sentTx = { id: 'TRF' + Date.now(), desc: `Transferência enviada para ${current.name}`, estabelecimento: 'Código entre dispositivos', amount: -transfer.amount, type: 'expense', categoria: 'Transferência', date: new Date().toISOString(), identificador: `COD${code.slice(-6)}`, status: 'confirmado' };
+  fromAccount.transactions = [sentTx, ...(fromAccount.transactions || [])];
+  accounts[transfer.fromAccountId] = fromAccount;
+  delete pendingTransfers[code];
+  localStorage.setItem('pending_transfers_central', JSON.stringify(pendingTransfers));
+  saveAccounts();
+  resultDiv.innerHTML = `<span class="text-[#ff4444]">✅ Transferência recebida! ${formatMoney(transfer.amount)} creditado.</span>`;
+  renderUI();
+  setTimeout(() => closeReceiveCodeModal(), 2000);
+}
+
+function exportExtrato() { const exportData = { accounts, pendingTransfers }; const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `banco_central_backup_${new Date().toISOString().slice(0,19)}.json`; a.click(); URL.revokeObjectURL(url); alert('📁 Backup do Banco Central exportado!'); }
+
+renderUI();
+</script>
+</body>
+</html>
